@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DAYS,recipes,workouts,defaults,dayName,weekDates,plannedMacros,loggedMacros,workoutProgress,weekReport,latestMeasurement,validNumber,validISO} from '../src/utils.js';
+import {DAYS,recipes,workouts,defaults,mealsFor,visibleMeals,dayName,weekDates,plannedMacros,loggedMacros,workoutProgress,weekReport,latestMeasurement,validNumber,validISO} from '../src/utils.js';
 
 test('preserves 21 distinct vegetarian recipes: breakfast, lunch, dinner every day',()=>{
- assert.equal(recipes.length,21);
- assert.equal(new Set(recipes.map(x=>x.id)).size,21);
+ const legacy=recipes.filter(r=>!r.id.startsWith('v2-'));
+ assert.equal(legacy.length,21);
+ assert.equal(recipes.length,56);
+ assert.equal(new Set(recipes.map(x=>x.id)).size,56);
  for(const day of DAYS){
-  const meals=recipes.filter(r=>r.day===day);
+  const meals=legacy.filter(r=>r.day===day);
   assert.equal(meals.length,3,day);
   assert.deepEqual(new Set(meals.map(x=>x.slot)),new Set(['breakfast','lunch','dinner']));
   for(const r of meals){assert(r.steps.length>=3);assert(r.ingredients.length>=4);assert(r.kcal>0);assert(r.protein>0);}
@@ -51,4 +53,16 @@ test('measurements and value guards',()=>{
  assert.equal(latestMeasurement(state).weight,96);
  assert.equal(validNumber('2.5',0,20),2.5);
  assert.equal(validNumber('bad',0,20),null);
+});
+
+test('five-meal rotation, recipe videos, historical meal values and mixed logs',()=>{
+ const s=defaults(); const date='2026-12-14'; const old=recipes.find(r=>r.id==='monday-breakfast');
+ const current=mealsFor(date,s); assert.equal(current.length,5);
+ assert.deepEqual(current.map(r=>r.time),['6:00 AM','8:15 AM','1:00 PM','4:30 PM','7:00 PM']);
+ assert.equal(mealsFor('2026-12-12',s).length,3);
+ for(const d of weekDates(date)){const m=mealsFor(d,s);assert.equal(m.length,5);assert(m.every(r=>r.kcal>0&&r.steps.length>0));}
+ const links=new Set(recipes.filter(r=>r.id.startsWith('v2-')).flatMap(r=>r.videos.map(v=>v.url)));assert.equal(links.size,18);
+ s.meals[date]=[old.id];assert.equal(mealsFor(date,s).length,3);assert.equal(loggedMacros(s,date).calories,old.kcal);
+ s.meals[date]=[old.id,current[0].id];assert.equal(visibleMeals(date,s).length,6);assert.equal(loggedMacros(s,date).calories,old.kcal+current[0].kcal);
+ s.meals[date]=current.map(r=>r.id);assert.deepEqual(loggedMacros(s,date),plannedMacros(date,s));
 });

@@ -1,3 +1,11 @@
+# December diet update
+
+See [DIET_UPDATE.md](DIET_UPDATE.md) for the updated 5-meal schedule, legacy history behavior and nutrition assumptions. Older descriptions below refer to the original release.
+
+# UI redesign v1.1
+
+For updated spacing, clearer day selection, dashboard shortcuts, meal and workout cards, see `../UPDATE_GUIDE.md`.
+
 # Forma Fitness Android (React Native + Expo)
 
 A native Android companion to the **existing Forma Fitness** website. It uses Expo SDK 58 and React Native 0.88, with an Android APK build profile. This is a real React Native implementation, not a website WebView.

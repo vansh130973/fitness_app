@@ -3,14 +3,14 @@
     "name": "Forma Fitness",
     "slug": "forma-fitness",
     "scheme": "forma",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F5F7F1",
     "icon": "./assets/icon.png",
     "android": {
       "package": "com.forma.fitnesstracker",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#176E55"
@@ -24,7 +24,10 @@
       "expo-secure-store"
     ],
     "extra": {
-      "appName": "Forma Fitness"
+      "appName": "Forma Fitness",
+      "eas": {
+        "projectId": "03981d95-4d81-4711-a5dc-ca45db0ed98a"
+      }
     }
   }
 }

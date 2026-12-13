@@ -12,8 +12,10 @@ export function dayName(iso){return DAYS[dayIndex(iso)];}
 export function weekDates(iso){const monday=dateAdd(iso,-dayIndex(iso));return DAYS.map((_,i)=>dateAdd(monday,i));}
 export function prettyDate(iso){const d=parseDate(iso);return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;}
 export function defaults(){return {version:1,targets:{calories:2400,protein:150,carbs:300,fat:70},baseline:{weight:98,waist:37,bodyFatReference:33.5},meals:{},extras:{},exerciseSets:{},exerciseDetails:{},sessions:{},progress:[],notes:{}};}
-export function mealsFor(iso){return recipes.filter(r=>r.day===dayName(iso));}
-export function plannedMacros(iso){return accumulate(mealsFor(iso));}
+export const DIET_START='2026-12-13';
+export function mealsFor(iso,state){const logged=state?.meals?.[iso]||[];const legacy=logged.some(id=>!id.startsWith('v2-'))&&!logged.some(id=>id.startsWith('v2-'));const useNew=logged.some(id=>id.startsWith('v2-'))||(!legacy&&iso>=DIET_START);return recipes.filter(r=>r.day===dayName(iso)&&r.id.startsWith('v2-')===useNew);}
+export function visibleMeals(iso,state){const planned=mealsFor(iso,state);const ids=state?.meals?.[iso]||[];return [...planned,...recipes.filter(r=>ids.includes(r.id)&&!planned.some(p=>p.id===r.id))];}
+export function plannedMacros(iso,state){return accumulate(mealsFor(iso,state));}
 export function loggedMacros(state,iso){const ids=state.meals?.[iso]||[];return accumulate([...recipes.filter(r=>ids.includes(r.id)),...(state.extras?.[iso]||[])]);}
 export function accumulate(rows){return rows.reduce((v,r)=>({calories:v.calories+Number(r.kcal||0),protein:v.protein+Number(r.protein||0),carbs:v.carbs+Number(r.carbs||0),fat:v.fat+Number(r.fat||0)}),{calories:0,protein:0,carbs:0,fat:0});}
 export function hasFood(state,iso){return Boolean((state.meals?.[iso]||[]).length||(state.extras?.[iso]||[]).length);}
